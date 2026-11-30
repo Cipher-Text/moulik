@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NavLink } from '@/components/NavLink';
 import { notFound } from 'next/navigation';
 const items = [
   ['foods', 'খাবার'],
@@ -45,7 +46,7 @@ export default async function LocaleLayout({
         </Link>
         <nav className="nav" aria-label={en ? 'Main navigation' : 'প্রধান নেভিগেশন'}>
           {items.map(([path, bn]) => (
-            <Link href={`/${locale}/${path}/`} key={path}>
+            <NavLink href={`/${locale}/${path}/`} key={path}>
               {en
                 ? ((
                     {
@@ -58,11 +59,11 @@ export default async function LocaleLayout({
                     } as Record<string, string>
                   )[path] ?? bn)
                 : bn}
-            </Link>
+            </NavLink>
           ))}
-          <Link className="language-link" href={`/${en ? 'bn' : 'en'}/`} lang={en ? 'bn' : 'en'}>
+          <NavLink className="language-link" href={`/${en ? 'bn' : 'en'}/`} lang={en ? 'bn' : 'en'}>
             {en ? 'বাংলা' : 'English'}
-          </Link>
+          </NavLink>
         </nav>
       </header>
       <main id="main-content">{children}</main>

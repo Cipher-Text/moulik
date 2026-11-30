@@ -12,53 +12,108 @@ import {
   NutrientConceptMap,
 } from '@/components/Tools';
 import { FoodComposition } from '@/components/FoodComposition';
+import { categoryLabel, reviewStatusLabel, sectionLabels } from '@/lib/labels';
 type P = { locale: string; segments?: string[] };
-const other = [
-  [
-    'habits',
-    'ভালো অভ্যাস',
-    'ছোট অভ্যাসে ভালো পরিবর্তন আসে। বৈচিত্র্যময় খাবার খান, নিরাপদ পানি পান করুন এবং খাবার নিরাপদে তৈরি ও সংরক্ষণ করুন।',
-  ],
-  [
-    'safety',
-    'খাদ্য নিরাপত্তা',
-    'নিরাপদ খাবার শুরু হয় পরিচ্ছন্নতা, কাঁচা ও রান্না খাবার আলাদা রাখা, ভালোভাবে রান্না এবং নিরাপদ তাপমাত্রায় সংরক্ষণ থেকে।',
-  ],
-  [
-    'safety/organic-claims',
-    'অর্গানিক দাবির যাচাই',
-    'অর্গানিক, ভেজালমুক্ত, নিরাপদ ও প্রাকৃতিক—এগুলো আলাদা দাবি। সনদদাতা, মানদণ্ড, প্রযোজ্য পরিসর, মেয়াদ ও পণ্যের উৎস যাচাই করুন।',
-  ],
-  [
-    'seasonal',
-    'মৌসুমি খাবার',
-    'বাংলাদেশের ছয় ঋতু ও অঞ্চলে ফলন ও বাজারে প্রাপ্যতা বদলে যায়। নিচের তালিকা উদাহরণ; নির্দিষ্ট মাস বা বিভাগের নিশ্চয়তা নয়।',
-  ],
-  [
-    'about',
-    'মৌলিক সম্পর্কে',
-    'মৌলিক বাংলাদেশের জন্য স্বাধীন খাদ্যজ্ঞান ও ভোক্তা-সচেতনতার একটি শিক্ষামূলক উদ্যোগ। আমরা কোনো পণ্য বিক্রি, বিক্রেতা যাচাই বা সার্টিফিকেশন করি না।',
-  ],
-  [
-    'methodology',
-    'তথ্য ও পদ্ধতি',
-    'পরিমাণগত মান কেবল নির্দিষ্ট উৎস, খাদ্য-এন্ট্রি, প্রস্তুতি ও একক মেলানো গেলে দেখানো হয়। অনিশ্চিত মান “যাচাই চলছে” হিসেবে দেখাই।',
-  ],
-  [
-    'editorial-policy',
-    'সম্পাদকীয় নীতি',
-    'স্বাস্থ্য-সংক্রান্ত লেখা সাধারণ শিক্ষা; চিকিৎসা বা ব্যক্তিগত খাদ্য পরিকল্পনা নয়। চিকিৎসক পর্যালোচনা ছাড়া কোনো লেখা ক্লিনিক্যালি রিভিউড নয়।',
-  ],
-  [
-    'privacy',
-    'গোপনীয়তা',
-    'BMI ও প্লেট টুলের তথ্য আপনার ব্রাউজারে হিসাব হয়; সার্ভারে পাঠানো বা সংরক্ষণ করা হয় না। এই সাইটে ডিফল্টভাবে অ্যানালিটিক্স নেই।',
-  ],
-  [
-    'contact',
-    'যোগাযোগ',
-    'সম্পাদকীয় সংশোধন বা শিক্ষামূলক সহযোগিতার জন্য লিখুন: hello@moulik.ciphertextlabs.com. সহযোগিতা কোনো অনুমোদন নয়।',
-  ],
+const other: { slug: string; bn: [string, string]; en: [string, string] }[] = [
+  {
+    slug: 'habits',
+    bn: [
+      'ভালো অভ্যাস',
+      'ছোট অভ্যাসে ভালো পরিবর্তন আসে। বৈচিত্র্যময় খাবার খান, নিরাপদ পানি পান করুন এবং খাবার নিরাপদে তৈরি ও সংরক্ষণ করুন।',
+    ],
+    en: [
+      'Everyday habits',
+      'Small habits add up. Eat a varied diet, drink safe water, and prepare and store food safely.',
+    ],
+  },
+  {
+    slug: 'safety',
+    bn: [
+      'খাদ্য নিরাপত্তা',
+      'নিরাপদ খাবার শুরু হয় পরিচ্ছন্নতা, কাঁচা ও রান্না খাবার আলাদা রাখা, ভালোভাবে রান্না এবং নিরাপদ তাপমাত্রায় সংরক্ষণ থেকে।',
+    ],
+    en: [
+      'Food safety',
+      'Safe food starts with cleanliness, keeping raw and cooked food apart, cooking thoroughly and storing at safe temperatures.',
+    ],
+  },
+  {
+    slug: 'safety/organic-claims',
+    bn: [
+      'অর্গানিক দাবির যাচাই',
+      'অর্গানিক, ভেজালমুক্ত, নিরাপদ ও প্রাকৃতিক—এগুলো আলাদা দাবি। সনদদাতা, মানদণ্ড, প্রযোজ্য পরিসর, মেয়াদ ও পণ্যের উৎস যাচাই করুন।',
+    ],
+    en: [
+      'Checking organic claims',
+      'Organic, adulteration-free, safe and natural are different claims. Check the certifier, the standard, its scope, its validity and the product’s source.',
+    ],
+  },
+  {
+    slug: 'seasonal',
+    bn: [
+      'মৌসুমি খাবার',
+      'বাংলাদেশের ছয় ঋতু ও অঞ্চলে ফলন ও বাজারে প্রাপ্যতা বদলে যায়। নিচের তালিকা উদাহরণ; নির্দিষ্ট মাস বা বিভাগের নিশ্চয়তা নয়।',
+    ],
+    en: [
+      'Seasonal foods',
+      'Harvests and market availability change across Bangladesh’s six seasons and regions. The list is illustrative, not a guarantee for a specific month or division.',
+    ],
+  },
+  {
+    slug: 'about',
+    bn: [
+      'মৌলিক সম্পর্কে',
+      'মৌলিক বাংলাদেশের জন্য স্বাধীন খাদ্যজ্ঞান ও ভোক্তা-সচেতনতার একটি শিক্ষামূলক উদ্যোগ। আমরা কোনো পণ্য বিক্রি, বিক্রেতা যাচাই বা সার্টিফিকেশন করি না।',
+    ],
+    en: [
+      'About Moulik',
+      'Moulik is an independent educational initiative for food knowledge and consumer awareness in Bangladesh. We do not sell products, vet sellers or certify anything.',
+    ],
+  },
+  {
+    slug: 'methodology',
+    bn: [
+      'তথ্য ও পদ্ধতি',
+      'পরিমাণগত মান কেবল নির্দিষ্ট উৎস, খাদ্য-এন্ট্রি, প্রস্তুতি ও একক মেলানো গেলে দেখানো হয়। অনিশ্চিত মান “যাচাই চলছে” হিসেবে দেখাই।',
+    ],
+    en: [
+      'Method and evidence',
+      'Quantitative values are shown only when the source, food entry, preparation and unit can be matched. Uncertain values are marked “being verified”.',
+    ],
+  },
+  {
+    slug: 'editorial-policy',
+    bn: [
+      'সম্পাদকীয় নীতি',
+      'স্বাস্থ্য-সংক্রান্ত লেখা সাধারণ শিক্ষা; চিকিৎসা বা ব্যক্তিগত খাদ্য পরিকল্পনা নয়। চিকিৎসক পর্যালোচনা ছাড়া কোনো লেখা ক্লিনিক্যালি রিভিউড নয়।',
+    ],
+    en: [
+      'Editorial policy',
+      'Health writing is general education, not medical care or a personal meal plan. No page counts as clinically reviewed without a physician’s review.',
+    ],
+  },
+  {
+    slug: 'privacy',
+    bn: [
+      'গোপনীয়তা',
+      'BMI ও প্লেট টুলের তথ্য আপনার ব্রাউজারে হিসাব হয়; সার্ভারে পাঠানো বা সংরক্ষণ করা হয় না। এই সাইটে ডিফল্টভাবে অ্যানালিটিক্স নেই।',
+    ],
+    en: [
+      'Privacy',
+      'BMI and plate tool data is calculated in your browser and is never sent to a server or stored. This site has no analytics by default.',
+    ],
+  },
+  {
+    slug: 'contact',
+    bn: [
+      'যোগাযোগ',
+      'সম্পাদকীয় সংশোধন বা শিক্ষামূলক সহযোগিতার জন্য লিখুন: hello@moulik.ciphertextlabs.com. সহযোগিতা কোনো অনুমোদন নয়।',
+    ],
+    en: [
+      'Contact',
+      'For editorial corrections or educational collaboration, write to hello@moulik.ciphertextlabs.com. Collaboration is not endorsement.',
+    ],
+  },
 ];
 export function generateStaticParams() {
   const p: { locale: string; segments: string[] }[] = [];
@@ -99,11 +154,69 @@ export default async function Page({ params }: { params: Promise<P> }) {
   const link = (href: string, label: string) => (
     <Link href={href ? `/${locale}/${href}/` : `/${locale}/`}>{label}</Link>
   );
-  const title = (bn: string, eng: string, sub = '') => (
+  const crumbLabel = (index: number): string => {
+    const key = segments[index];
+    const parent = segments[index - 1];
+    if (index === 1) {
+      if (parent === 'foods') {
+        const f = foods.find((x) => x.slug === key);
+        if (f) return en ? f.en : f.bn;
+      }
+      if (parent === 'nutrients') {
+        const n = nutrients.find((x) => x.slug === key);
+        if (n) return en ? n.en : n.bn;
+      }
+      if (parent === 'health') {
+        const t = topics.find((x) => x.slug === key);
+        if (t) return en ? t.en : t.bn;
+      }
+      if (parent === 'articles') {
+        const a = articles.find((x) => x.slug === key);
+        if (a) return en ? a.en : a.bn;
+      }
+    }
+    const section = sectionLabels[key];
+    return section ? (en ? section.en : section.bn) : key;
+  };
+  const enSubs: Record<string, string> = {
+    foods: 'Familiar foods from Bangladesh, with notes on preparation, storage and safety.',
+    nutrients:
+      'General education on what nutrients do; not a diagnosis of any deficiency or a treatment.',
+    health:
+      'General risk-reducing habits. Personal diet advice after a diagnosis is a separate matter.',
+    articles: 'Source-linked introductory guides. Editorial drafts, not clinically reviewed.',
+    tools: 'Calculate in your own browser. No personal health data is stored or sent.',
+    'tools/bmi': 'An adult screening only, not a diagnosis.',
+    'tools/plate-builder': 'Think about variety on the plate. This is not a medical score.',
+    'tools/compare':
+      'Foods are compared only where verified values share the same preparation and basis.',
+    'tools/label-explorer':
+      'The sample label is entirely fictional and does not identify any real seller.',
+    myths: 'Twelve short questions on food safety. Progress stays on this page only.',
+  };
+  const title = (bn: string, eng: string, subBn = '') => {
+    const sub = en ? (enSubs[path] ?? subBn) : subBn;
+    return renderTitle(bn, eng, sub);
+  };
+  const renderTitle = (bn: string, eng: string, sub = '') => (
     <header className="page-title">
-      <p className="crumb">
-        {link('', en ? 'Home' : 'শুরু')}　/　{en ? path.replaceAll('/', ' / ') : path}
-      </p>
+      <nav className="crumb" aria-label={en ? 'Breadcrumb' : 'পথনির্দেশ'}>
+        <ol>
+          <li>{link('', en ? 'Home' : 'শুরু')}</li>
+          {segments.map((_, index) => {
+            const last = index === segments.length - 1;
+            return (
+              <li key={index}>
+                {last ? (
+                  <span aria-current="page">{crumbLabel(index)}</span>
+                ) : (
+                  link(segments.slice(0, index + 1).join('/'), crumbLabel(index))
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
       <p className="eyebrow">{en ? 'MOULIK FIELD GUIDE' : 'মৌলিক · সহজ জ্ঞান'}</p>
       <h1>{en ? eng : bn}</h1>
       {sub && <p>{sub}</p>}
@@ -133,13 +246,21 @@ export default async function Page({ params }: { params: Promise<P> }) {
             style={{ width: '100%', borderRadius: 20 }}
           />
           <div>
-            <span className="tag">
-              {f.category} · {f.form}
-            </span>
+            <p className="badges">
+              <span className="tag">{categoryLabel(f.category, en)}</span>
+              <span className={f.compositionMatchEn ? 'tag tag-ok' : 'tag tag-muted'}>
+                {f.compositionMatchEn
+                  ? en
+                    ? 'Table entry matched'
+                    : 'সারণির এন্ট্রি মিলেছে'
+                  : en
+                    ? 'Values not yet verified'
+                    : 'মান যাচাই বাকি'}
+              </span>
+            </p>
             <h2>
               {en ? f.en : f.bn} · {en ? f.bn : f.en}
             </h2>
-            <p>{en ? f.descriptionEn : f.descriptionBn}</p>
             <p className="callout">
               {f.compositionMatchEn ? (
                 en ? (
@@ -210,18 +331,24 @@ export default async function Page({ params }: { params: Promise<P> }) {
                   ? 'Nutrient amount and serving basis are not verified. Raw, cooked and processed forms are not interchangeable.'
                   : 'পুষ্টিমান ও পরিবেশন: তথ্য যাচাই চলছে। কাঁচা/রান্না/প্রক্রিয়াজাত রূপ একে অন্যের বিকল্প নয়।'}
             </p>
-            <p>
-              {en
-                ? `Status: ${f.reviewStatus} · Set ${f.statusUpdatedAt} · Editorial review pending.`
-                : `অবস্থা: ${f.reviewStatus} · নির্ধারণ ${f.statusUpdatedAt} · সম্পাদকীয় পর্যালোচনা বাকি।`}
+            <p className="small">
+              {en ? 'Status' : 'অবস্থা'}: <b>{reviewStatusLabel(f.reviewStatus, en)}</b> ·{' '}
+              {en ? 'Updated' : 'হালনাগাদ'} {f.statusUpdatedAt} ·{' '}
+              {en ? 'Editorial review pending.' : 'সম্পাদকীয় পর্যালোচনা বাকি।'}
             </p>
-            <p>
+            <h3>{en ? 'Sources' : 'উৎস'}</h3>
+            <ul className="sources">
               {f.source.map((src) => (
-                <a key={src.url} href={src.url}>
-                  {src.title} ({src.publisher}, {src.year || 'n.d.'}; accessed {src.accessedAt})
-                </a>
+                <li key={src.url}>
+                  <a href={src.url}>{src.title}</a>
+                  <span className="small">
+                    {' '}
+                    — {src.publisher}, {src.year || (en ? 'n.d.' : 'সাল অজানা')} ·{' '}
+                    {en ? 'accessed' : 'দেখা হয়েছে'} {src.accessedAt}
+                  </span>
+                </li>
               ))}
-            </p>
+            </ul>
           </div>
         </div>
         <section className="section">
@@ -258,7 +385,7 @@ export default async function Page({ params }: { params: Promise<P> }) {
           {nutrients.map((n) => (
             <Link className="tile" href={`/${locale}/nutrients/${n.slug}/`} key={n.slug}>
               <h3>{en ? n.en : n.bn}</h3>
-              <p>{n.desc}</p>
+              <p>{en ? n.descEn : n.desc}</p>
             </Link>
           ))}
         </div>
@@ -309,7 +436,11 @@ export default async function Page({ params }: { params: Promise<P> }) {
           {topics.map((t) => (
             <Link className="tile" href={`/${locale}/health/${t.slug}/`} key={t.slug}>
               <h3>{en ? t.en : t.bn}</h3>
-              <p>সাধারণ শিক্ষা · চিকিৎসা পরিকল্পনা নয়</p>
+              <p className="small">
+                {en
+                  ? 'General education · not a treatment plan'
+                  : 'সাধারণ শিক্ষা · চিকিৎসা পরিকল্পনা নয়'}
+              </p>
             </Link>
           ))}
         </div>
@@ -363,7 +494,9 @@ export default async function Page({ params }: { params: Promise<P> }) {
           {articles.map((a) => (
             <Link className="tile" key={a.slug} href={`/${locale}/articles/${a.slug}/`}>
               <h3>{en ? a.en : a.bn}</h3>
-              <p>উৎস-সংযুক্ত · ২৫ নভেম্বর ২০২৬ · সম্পাদকীয় খসড়া</p>
+              <p className="small">
+                {en ? 'Source-linked · Editorial draft' : 'উৎস-সংযুক্ত · সম্পাদকীয় খসড়া'}
+              </p>
             </Link>
           ))}
         </div>
@@ -446,13 +579,38 @@ export default async function Page({ params }: { params: Promise<P> }) {
         )}
         <div className="tiles">
           {[
-            ['tools/bmi', 'BMI স্ক্রিনিং'],
-            ['tools/plate-builder', 'খাবারের প্লেট সাজান'],
-            ['tools/compare', 'খাবার তুলনা'],
-            ['tools/label-explorer', 'লেবেল পড়ুন'],
-          ].map(([href, l]) => (
+            [
+              'tools/bmi',
+              'BMI স্ক্রিনিং',
+              'BMI screening',
+              'উচ্চতা ও ওজন দিয়ে প্রাথমিক হিসাব',
+              'A quick adult screening from height and weight',
+            ],
+            [
+              'tools/plate-builder',
+              'খাবারের প্লেট সাজান',
+              'Build a plate',
+              'বৈচিত্র্যময় খাবারের প্লেট ভাবুন',
+              'Think through a varied plate',
+            ],
+            [
+              'tools/compare',
+              'খাবার তুলনা',
+              'Compare foods',
+              'যাচাইকৃত মান পাশাপাশি দেখুন',
+              'See verified values side by side',
+            ],
+            [
+              'tools/label-explorer',
+              'লেবেল পড়ুন',
+              'Read a label',
+              'প্যাকেটের লেবেলের প্রতিটি অংশ বুঝুন',
+              'Learn what each part of a pack label tells you',
+            ],
+          ].map(([href, bn, eng, descBn, descEn]) => (
             <Link className="tile" key={href} href={`/${locale}/${href}/`}>
-              <h3>{l} →</h3>
+              <h3>{en ? eng : bn} →</h3>
+              <p className="small">{en ? descEn : descBn}</p>
             </Link>
           ))}
         </div>
@@ -473,7 +631,7 @@ export default async function Page({ params }: { params: Promise<P> }) {
           'Build a Bangladeshi plate',
           'খাবারের বৈচিত্র্য নিয়ে ভাবুন; এটি চিকিৎসাগত স্কোর নয়।',
         )}
-        <Plate />
+        <Plate en={en} />
       </div>
     );
   if (path === 'tools/compare')
@@ -495,9 +653,11 @@ export default async function Page({ params }: { params: Promise<P> }) {
           'Explore a food label',
           'নমুনা লেবেলটি সম্পূর্ণ কাল্পনিক; কোনো বাস্তব বিক্রেতার পরিচয় নয়।',
         )}
-        <LabelExplorer />
+        <LabelExplorer en={en} />
         <p>
-          <a href="https://bfsa.gov.bd/">বাংলাদেশ নিরাপদ খাদ্য কর্তৃপক্ষ (BFSA)</a>
+          <a href="https://bfsa.gov.bd/">
+            {en ? 'Bangladesh Food Safety Authority (BFSA)' : 'বাংলাদেশ নিরাপদ খাদ্য কর্তৃপক্ষ (BFSA)'}
+          </a>
         </p>
       </div>
     );
@@ -517,27 +677,48 @@ export default async function Page({ params }: { params: Promise<P> }) {
         </p>
       </div>
     );
-  if (path === 'safety' || path === 'safety/organic-claims' || other.some((x) => x[0] === path)) {
-    const info = other.find((x) => x[0] === path);
+  const info = other.find((x) => x.slug === path);
+  if (info) {
+    const pageIntro = (en ? info.en : info.bn)[1];
+    const isSafety = path === 'safety' || path === 'safety/organic-claims';
+    const checklist = en
+      ? [
+          'Check the pack is intact and read the ingredients and allergens.',
+          'Match the producer, batch, date and storage instructions.',
+          'For organic claims, verify the certifier, standard, scope, validity and traceability.',
+          'Do not judge honey purity by a water test, or turmeric by its colour.',
+        ]
+      : [
+          'প্যাকেট অক্ষত কি না এবং উপাদান/অ্যালার্জেন পড়ুন।',
+          'উৎপাদক, ব্যাচ, তারিখ ও সংরক্ষণ নির্দেশ মিলিয়ে নিন।',
+          'অর্গানিক দাবিতে সনদদাতা, মান, পরিসর, মেয়াদ ও ট্রেসেবিলিটি যাচাই করুন।',
+          'মধুর পানি পরীক্ষা বা হলুদের রং দিয়ে বিশুদ্ধতা নির্ধারণ করবেন না।',
+        ];
     return (
       <div className="wrap">
-        {title(info?.[1] || 'খাদ্য নিরাপত্তা', path.split('/').at(-1) || 'Food safety', info?.[2])}
+        {title(info.bn[0], info.en[0], isSafety || path === 'seasonal' ? pageIntro : '')}
         <article className="article-body">
-          <p>{info?.[2]}</p>
-          <h2>ব্যবহারিক চেকলিস্ট</h2>
-          <ul>
-            <li>প্যাকেট অক্ষত কি না এবং উপাদান/অ্যালার্জেন পড়ুন।</li>
-            <li>উৎপাদক, ব্যাচ, তারিখ ও সংরক্ষণ নির্দেশ মিলিয়ে নিন।</li>
-            <li>অর্গানিক দাবিতে সনদদাতা, মান, পরিসর, মেয়াদ ও ট্রেসেবিলিটি যাচাই করুন।</li>
-            <li>মধুর পানি পরীক্ষা বা হলুদের রং দিয়ে বিশুদ্ধতা নির্ধারণ করবেন না।</li>
-          </ul>
-          <p>
-            নির্দিষ্ট মাস বা অঞ্চলের ফলনের তথ্য এখানে আনুমানিকও দেখানো হয়নি; স্থানীয় বাজারে প্রাপ্যতা বদলাতে
-            পারে।
-          </p>
-          <a href="https://www.who.int/activities/promoting-safe-food-handling/five-key-to-safer-food">
-            WHO · নিরাপদ খাদ্যের পাঁচ চাবিকাঠি
-          </a>
+          {isSafety && (
+            <>
+              <h2>{en ? 'Practical checklist' : 'ব্যবহারিক চেকলিস্ট'}</h2>
+              <ul>
+                {checklist.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <a href="https://www.who.int/activities/promoting-safe-food-handling/five-key-to-safer-food">
+                {en ? 'WHO · Five keys to safer food' : 'WHO · নিরাপদ খাদ্যের পাঁচ চাবিকাঠি'}
+              </a>
+            </>
+          )}
+          {path === 'seasonal' && (
+            <p className="callout">
+              {en
+                ? 'Specific months and regional harvest details are not shown, even approximately; local market availability can vary.'
+                : 'নির্দিষ্ট মাস বা অঞ্চলের ফলনের তথ্য এখানে আনুমানিকও দেখানো হয়নি; স্থানীয় বাজারে প্রাপ্যতা বদলাতে পারে।'}
+            </p>
+          )}
+          {!isSafety && path !== 'seasonal' && <p>{pageIntro}</p>}
         </article>
       </div>
     );

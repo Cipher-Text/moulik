@@ -1,24 +1,28 @@
 'use client';
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { myths, foods, articles } from '@/lib/content';
 import type { Food } from '@/lib/content';
+import { categoryLabel } from '@/lib/labels';
 export function BMI({ en = false }: { en?: boolean }) {
-  const [h, H] = useState(''),
-    [w, W] = useState('');
-  const height = Number(h),
-    weight = Number(w),
-    bmi = height > 0 && weight > 0 ? weight / (height / 100) ** 2 : NaN;
+  const [h, H] = useState('');
+  const [w, W] = useState('');
+  const height = Number(h);
+  const weight = Number(w);
+  const bmi = height > 0 && weight > 0 ? weight / (height / 100) ** 2 : NaN;
   const valid =
     Number.isFinite(bmi) && height >= 100 && height <= 250 && weight >= 20 && weight <= 350;
-  const band = valid
-    ? bmi < 18.5
-      ? 'Underweight'
-      : bmi < 25
-        ? 'Healthy range'
-        : bmi < 30
-          ? 'Overweight'
-          : 'Obesity category'
-    : '';
+  const bands: [string, string][] = [
+    ['Underweight', 'ওজন কম'],
+    ['Healthy range', 'স্বাভাবিক পরিসর'],
+    ['Overweight', 'ওজন বেশি'],
+    ['Obesity category', 'স্থূলতার শ্রেণি'],
+  ];
+  const bandIndex = bmi < 18.5 ? 0 : bmi < 25 ? 1 : bmi < 30 ? 2 : 3;
+  const touched = h !== '' || w !== '';
+  const hint = en
+    ? 'Enter a height of 100–250 cm and weight of 20–350 kg.'
+    : '১০০–২৫০ সেমি উচ্চতা ও ২০–৩৫০ কেজি ওজন লিখুন।';
   return (
     <div className="toolbox">
       <div className="fields">
@@ -30,6 +34,7 @@ export function BMI({ en = false }: { en?: boolean }) {
             min="100"
             max="250"
             value={h}
+            aria-describedby="bmi-hint"
             onChange={(e) => H(e.target.value)}
           />
         </label>
@@ -41,21 +46,22 @@ export function BMI({ en = false }: { en?: boolean }) {
             min="20"
             max="350"
             value={w}
+            aria-describedby="bmi-hint"
             onChange={(e) => W(e.target.value)}
           />
         </label>
       </div>
-      {valid ? (
-        <p className="result">
-          <strong>{bmi.toFixed(1)}</strong> BMI · {band}
-        </p>
-      ) : (
-        <p>
-          {en
-            ? 'Enter a height of 100–250 cm and weight of 20–350 kg.'
-            : '১০০–২৫০ সেমি উচ্চতা ও ২০–৩৫০ কেজি ওজন লিখুন।'}
-        </p>
-      )}
+      <div role="status" aria-live="polite">
+        {valid ? (
+          <p className="result">
+            <strong>{bmi.toFixed(1)}</strong> BMI · {bands[bandIndex][en ? 0 : 1]}
+          </p>
+        ) : (
+          <p id="bmi-hint" className={touched ? 'field-hint is-active' : 'field-hint'}>
+            {hint}
+          </p>
+        )}
+      </div>
       <p className="small">
         {en
           ? 'Adult screening only; not a diagnosis. Not for children or pregnancy. South Asian public-health action points may differ from WHO adult categories. Values stay in this browser and are not saved.'
@@ -65,35 +71,73 @@ export function BMI({ en = false }: { en?: boolean }) {
     </div>
   );
 }
-export function Quiz({ en = false }: { en?: boolean }) {
-  const [i, I] = useState(0),
-    [answer, A] = useState<boolean | null>(null),
-    [score, S] = useState(0),
-    [done, D] = useState(false);
-  const m = myths.slice(0, 12),
-    item = m[i];
-  const englishQuestions = [
+const englishQuiz = [
+  [
     'Can pure honey be identified by dropping it in water?',
-    'Does bright turmeric prove purity?',
-    'Is natural food always safe?',
+    'No. Water behaviour cannot reliably verify honey purity.',
+  ],
+  ['Does bright turmeric prove purity?', 'No. Colour cannot prove purity or safety.'],
+  ['Is natural food always safe?', 'No. Natural foods may still contain hazards.'],
+  [
     'Does an expiry date tell you everything about a packaged food?',
+    'No. Check ingredients, allergens, batch and storage too.',
+  ],
+  [
     'Does boiling milk remove every food safety risk?',
-    'Can one food cure diabetes?',
-    'Is cooked food safe if left out for a long time?',
+    'No. Safe sourcing and storage still matter.',
+  ],
+  ['Can one food cure diabetes?', 'No. No single food cures a disease.'],
+  ['Is cooked food safe if left out for a long time?', 'No. Cool and store cooked food safely.'],
+  [
     'Is it safe to use one knife for raw fish and vegetables?',
+    'No. Cross-contamination can spread germs.',
+  ],
+  [
     'Does a higher price prove a food is better?',
+    'No. Price alone does not establish safety or quality.',
+  ],
+  [
     'Does the package date alone cover storage after opening?',
-    'Can peanut allergy be serious?',
-    'Does washing hands help make food safer?',
-  ];
-  if (done)
+    'No. Follow after-opening storage instructions.',
+  ],
+  ['Can peanut allergy be serious?', 'Yes. Allergy can cause a serious reaction.'],
+  ['Does washing hands help make food safer?', 'Yes. Handwashing is a key food safety practice.'],
+];
+export function Quiz({ en = false }: { en?: boolean }) {
+  const [i, I] = useState(0);
+  const [answer, A] = useState<boolean | null>(null);
+  const [score, S] = useState(0);
+  const [done, D] = useState(false);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const m = myths.slice(0, 12);
+  const item = m[i];
+  const total = m.length;
+
+  useEffect(() => {
+    if (answer !== null) nextRef.current?.focus();
+  }, [answer]);
+
+  if (done) {
+    const ratio = score / total;
+    const message = en
+      ? ratio >= 0.75
+        ? 'Great work. You spot most common food myths.'
+        : 'A good start. Re-read the explanations and try again.'
+      : ratio >= 0.75
+        ? 'চমৎকার! বেশিরভাগ প্রচলিত ভুল ধারণা আপনি ধরতে পারেন।'
+        : 'ভালো শুরু। ব্যাখ্যাগুলো আবার পড়ে চেষ্টা করুন।';
     return (
-      <div className="toolbox">
-        <h3>{en ? 'Finished' : 'শেষ করেছেন'}</h3>
-        <p>
-          {en ? 'Correct answers' : 'সঠিক উত্তর'}: {score}/{m.length}
+      <div className="toolbox quiz-done" role="status">
+        <p className="eyebrow">{en ? 'RESULT' : 'ফলাফল'}</p>
+        <p className="result">
+          <strong>
+            {score}/{total}
+          </strong>{' '}
+          {en ? 'correct' : 'সঠিক'}
         </p>
+        <p>{message}</p>
         <button
+          type="button"
           onClick={() => {
             I(0);
             A(null);
@@ -105,98 +149,152 @@ export function Quiz({ en = false }: { en?: boolean }) {
         </button>
       </div>
     );
+  }
+
+  const correct = answer !== null && answer === item.truth;
+  const explanation = en ? englishQuiz[i][1] : item.a;
   return (
     <div className="toolbox">
-      <p className="eyebrow">
-        {en ? `QUESTION ${i + 1} OF ${m.length}` : `প্রশ্ন ${i + 1} / ${m.length}`}
-      </p>
-      <h3>{en ? englishQuestions[i] : item.q}</h3>
+      <p className="eyebrow">{en ? `QUESTION ${i + 1} OF ${total}` : `প্রশ্ন ${i + 1} / ${total}`}</p>
+      <progress className="quiz-progress" max={total} value={i + (answer === null ? 0 : 1)}>
+        {i + 1}/{total}
+      </progress>
+      <h3>{en ? englishQuiz[i][0] : item.q}</h3>
       {answer === null ? (
         <div className="actions">
-          <button onClick={() => A(true)}>{en ? 'True' : 'সত্য'}</button>
-          <button onClick={() => A(false)}>{en ? 'False' : 'মিথ্যা'}</button>
+          <button type="button" onClick={() => A(true)}>
+            {en ? 'True' : 'সত্য'}
+          </button>
+          <button type="button" onClick={() => A(false)}>
+            {en ? 'False' : 'মিথ্যা'}
+          </button>
         </div>
       ) : (
         <>
-          <p className="answer">
-            {answer === false ? '✓' : '·'}{' '}
-            {en
-              ? [
-                  'No. Water behaviour cannot reliably verify honey purity.',
-                  'No. Colour cannot prove purity or safety.',
-                  'No. Natural foods may still contain hazards.',
-                  'No. Check ingredients, allergens, batch and storage too.',
-                  'No. Safe sourcing and storage still matter.',
-                  'No. No single food cures a disease.',
-                  'No. Cool and store cooked food safely.',
-                  'No. Cross-contamination can spread germs.',
-                  'No. Price alone does not establish safety or quality.',
-                  'No. Follow after-opening storage instructions.',
-                  'Yes. Allergy can cause a serious reaction.',
-                  'Yes. Handwashing is a key food safety practice.',
-                ][i]
-              : item.a}
-          </p>
+          <div className={`answer ${correct ? 'is-correct' : 'is-wrong'}`} role="status">
+            <strong>
+              {correct ? '✓ ' : '✗ '}
+              {correct ? (en ? 'Correct' : 'সঠিক') : en ? 'Not quite' : 'ঠিক হয়নি'}
+            </strong>
+            <p>{explanation}</p>
+          </div>
           <button
+            type="button"
+            ref={nextRef}
             onClick={() => {
-              if (answer === false) S(score + 1);
-              if (i + 1 === m.length) D(true);
+              if (correct) S(score + 1);
+              if (i + 1 === total) D(true);
               else {
                 I(i + 1);
                 A(null);
               }
             }}
           >
-            {en ? 'Next' : 'পরের প্রশ্ন'}
+            {i + 1 === total ? (en ? 'See result' : 'ফলাফল দেখুন') : en ? 'Next' : 'পরের প্রশ্ন'}
           </button>
         </>
       )}
     </div>
   );
 }
-export function Plate() {
-  const [grain, G] = useState('ভাত'),
-    [protein, P] = useState('মাছ'),
-    [veg, V] = useState('মৌসুমি সবজি'),
-    [fruit, F] = useState('পেয়ারা');
+const plateGroups = [
+  {
+    id: 'grain',
+    label: ['Grain', 'ভাত ও শস্য'],
+    options: [
+      ['Rice', 'ভাত'],
+      ['Flatbread', 'রুটি'],
+    ],
+  },
+  {
+    id: 'protein',
+    label: ['Protein', 'প্রোটিন'],
+    options: [
+      ['Fish', 'মাছ'],
+      ['Egg', 'ডিম'],
+      ['Dal', 'ডাল'],
+    ],
+  },
+  {
+    id: 'veg',
+    label: ['Vegetables', 'সবজি'],
+    options: [
+      ['Seasonal vegetables', 'মৌসুমি সবজি'],
+      ['Leafy greens', 'শাক'],
+    ],
+  },
+  {
+    id: 'fruit',
+    label: ['Fruit', 'ফল'],
+    options: [
+      ['Guava', 'পেয়ারা'],
+      ['Banana', 'কলা'],
+      ['Papaya', 'পেঁপে'],
+    ],
+  },
+] as const;
+export function Plate({ en = false }: { en?: boolean }) {
+  const lang = en ? 0 : 1;
+  const [picked, P] = useState<Record<string, number>>({ grain: 0, protein: 0, veg: 0, fruit: 0 });
+  const [copied, C] = useState(false);
+  const names = plateGroups.map((g) => g.options[picked[g.id]][lang]);
+  const summary = `${names.join(', ')} — ${en ? 'Moulik' : 'মৌলিক'}`;
   return (
     <div className="plate-tool">
-      <div className="plate" aria-label="নির্বাচিত খাবারের প্লেট">
-        <span>{grain}</span>
-        <span>{protein}</span>
-        <span>{veg}</span>
-        <span>{fruit}</span>
-      </div>
-      <div className="fields">
-        {(
-          [
-            { value: grain, set: G, options: ['ভাত', 'রুটি'] },
-            { value: protein, set: P, options: ['মাছ', 'ডিম', 'ডাল'] },
-            { value: veg, set: V, options: ['মৌসুমি সবজি', 'শাক'] },
-            { value: fruit, set: F, options: ['পেয়ারা', 'কলা', 'পেঁপে'] },
-          ] as const
-        ).map(({ value, set, options }) => (
-          <label key={value}>
-            {value}
-            <select onChange={(e) => set(e.target.value)}>
-              {options.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
+      <div
+        className="plate"
+        role="img"
+        aria-label={`${en ? 'Selected plate' : 'নির্বাচিত খাবারের প্লেট'}: ${names.join(', ')}`}
+      >
+        {names.map((name, k) => (
+          <span key={plateGroups[k].id} aria-hidden="true">
+            {name}
+          </span>
         ))}
       </div>
-      <p className="small">
-        এই নমুনা প্লেটটি বৈচিত্র্য নিয়ে ভাবার জন্য। উৎস-মিলযুক্ত উপাদান না থাকায় পুষ্টির মোট হিসাব দেখানো
-        হচ্ছে না।
-      </p>
-      <button
-        onClick={() =>
-          navigator.clipboard?.writeText(`${grain}, ${protein}, ${veg}, ${fruit} — মৌলিক`)
-        }
-      >
-        প্লেটের বিবরণ কপি করুন
-      </button>
+      <div>
+        <div className="fields">
+          {plateGroups.map((g) => (
+            <label key={g.id}>
+              {g.label[lang]}
+              <select
+                value={picked[g.id]}
+                onChange={(e) => {
+                  P({ ...picked, [g.id]: Number(e.target.value) });
+                  C(false);
+                }}
+              >
+                {g.options.map((o, k) => (
+                  <option key={o[0]} value={k}>
+                    {o[lang]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        <p className="small">
+          {en
+            ? 'This sample plate is for thinking about variety. Nutrient totals are not shown because no source-matched components are available.'
+            : 'এই নমুনা প্লেটটি বৈচিত্র্য নিয়ে ভাবার জন্য। উৎস-মিলযুক্ত উপাদান না থাকায় পুষ্টির মোট হিসাব দেখানো হচ্ছে না।'}
+        </p>
+        <div className="actions">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(summary).then(
+                () => C(true),
+                () => C(false),
+              );
+            }}
+          >
+            {en ? 'Copy plate description' : 'প্লেটের বিবরণ কপি করুন'}
+          </button>
+          <span className="small" role="status" aria-live="polite">
+            {copied ? (en ? 'Copied ✓' : 'কপি হয়েছে ✓') : ''}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -303,34 +401,92 @@ export function Compare({ en = false }: { en?: boolean }) {
     </div>
   );
 }
-export function LabelExplorer() {
-  const [active, A] = useState('উপাদান ও অ্যালার্জেন');
+const labelParts = [
+  {
+    id: 'ingredients',
+    name: ['Ingredients & allergens', 'উপাদান ও অ্যালার্জেন'],
+    note: [
+      'Read the ingredient list and the allergen statement before buying.',
+      'কেনার আগে উপাদানের তালিকা ও অ্যালার্জেন-সতর্কতা পড়ুন।',
+    ],
+  },
+  {
+    id: 'nutrition',
+    name: ['Nutrition facts', 'পুষ্টি তথ্য'],
+    note: [
+      'Compare values per 100 g or per serving, and check the stated serving size.',
+      'প্রতি ১০০ গ্রাম বা প্রতি পরিবেশনের মান মিলিয়ে দেখুন এবং পরিবেশনের মাপ দেখুন।',
+    ],
+  },
+  {
+    id: 'producer',
+    name: ['Producer & batch', 'উৎপাদক ও ব্যাচ'],
+    note: [
+      'The producer and batch code help trace the product if there is a problem.',
+      'সমস্যা হলে উৎপাদক ও ব্যাচ কোড দিয়ে পণ্য শনাক্ত করা যায়।',
+    ],
+  },
+  {
+    id: 'dates',
+    name: ['Dates & storage', 'তারিখ ও সংরক্ষণ'],
+    note: [
+      'Check the date and the storage instructions, including those for after opening.',
+      'তারিখ ও সংরক্ষণ নির্দেশ দেখুন, প্যাকেট খোলার পরের নির্দেশও।',
+    ],
+  },
+] as const;
+export function LabelExplorer({ en = false }: { en?: boolean }) {
+  const lang = en ? 0 : 1;
+  const [active, A] = useState<string>('ingredients');
+  const part = labelParts.find((x) => x.id === active) ?? labelParts[0];
+  const rows: [string, string, string][] = [
+    ['ingredients', 'Ingredients: lentils', 'উপাদান: মসুর ডাল'],
+    ['nutrition', 'Net weight: sample', 'নেট ওজন: নমুনা'],
+    [
+      'producer',
+      'Producer: fictional example · Batch: SAMPLE-01',
+      'উৎপাদক: কাল্পনিক উদাহরণ · ব্যাচ: SAMPLE-01',
+    ],
+    ['dates', 'Dates: see the pack', 'তারিখ: প্যাকেটের গায়ে দেখুন'],
+  ];
   return (
     <div className="labeldemo">
       <div className="package">
-        <b>নমুনা · মসুর ডাল</b>
-        <p>উদাহরণস্বরূপ প্যাকেটের লেবেল</p>
+        <b>{en ? 'Sample · Red lentils' : 'নমুনা · মসুর ডাল'}</b>
+        <p className="small">{en ? 'An example pack label' : 'উদাহরণস্বরূপ প্যাকেটের লেবেল'}</p>
         <hr />
-        <p>উপাদান: মসুর ডাল</p>
-        <p>নেট ওজন: নমুনা</p>
-        <p>উৎপাদক: কাল্পনিক উদাহরণ</p>
-        <p>ব্যাচ: SAMPLE-01</p>
-        <p>তারিখ: প্যাকেটের গায়ে দেখুন</p>
+        {rows.map(([id, e, b]) => (
+          <p key={id} className={id === active ? 'label-row is-active' : 'label-row'}>
+            {lang === 0 ? e : b}
+          </p>
+        ))}
       </div>
       <div>
         <p>
-          <b>শুধু শিক্ষামূলক কাল্পনিক লেবেল</b>
+          <b>{en ? 'Fictional label for learning only' : 'শুধু শিক্ষামূলক কাল্পনিক লেবেল'}</b>
         </p>
-        <div className="actions">
-          {['উপাদান ও অ্যালার্জেন', 'পুষ্টি তথ্য', 'উৎপাদক ও ব্যাচ', 'তারিখ ও সংরক্ষণ'].map((x) => (
-            <button key={x} onClick={() => A(x)}>
-              {x}
+        <div className="actions" role="group" aria-label={en ? 'Label sections' : 'লেবেলের অংশ'}>
+          {labelParts.map((x) => (
+            <button
+              type="button"
+              key={x.id}
+              aria-pressed={active === x.id}
+              className="chip"
+              onClick={() => A(x.id)}
+            >
+              {x.name[lang]}
             </button>
           ))}
         </div>
-        <p className="answer">
-          {active}: আসল প্যাকেটের তথ্য পড়ুন। এখানে কোনো বাস্তব ব্র্যান্ড বা পণ্যের দাবি নেই।
-        </p>
+        <div className="answer" role="status" aria-live="polite">
+          <strong>{part.name[lang]}</strong>
+          <p>{part.note[lang]}</p>
+          <p className="small">
+            {en
+              ? 'Always read the real pack. No real brand or product claim is made here.'
+              : 'আসল প্যাকেটের তথ্য পড়ুন। এখানে কোনো বাস্তব ব্র্যান্ড বা পণ্যের দাবি নেই।'}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -382,10 +538,10 @@ export function FoodSearch({ locale = 'bn' }: { locale?: string }) {
           </p>
         )}
         {filtered.map((r) => (
-          <a className="tile" key={r.href} href={r.href}>
+          <Link className="tile" key={r.href} href={r.href}>
             <span className="tag">{r.type}</span>
             <h3>{r.title} →</h3>
-          </a>
+          </Link>
         ))}
       </div>
     </div>
@@ -396,37 +552,6 @@ export function FoodCatalog({ locale = 'bn' }: { locale?: string }) {
   const [category, C] = useState('all');
   const [query, Q] = useState('');
   const categories = Array.from(new Set(foods.map((f) => f.category)));
-  const categoryLabel = (key: string) => {
-    const enNames: Record<string, string> = {
-      fruit: 'Fruit',
-      vegetable: 'Vegetable',
-      grain: 'Grain',
-      legume: 'Pulse',
-      fish: 'Fish',
-      'animal-food': 'Eggs',
-      dairy: 'Dairy',
-      nuts: 'Nuts',
-      spice: 'Spices',
-      oil: 'Oil',
-      sweetener: 'Sweetener',
-      traditional: 'Traditional food',
-    };
-    const bnNames: Record<string, string> = {
-      fruit: 'ফল',
-      vegetable: 'সবজি',
-      grain: 'শস্য',
-      legume: 'ডাল',
-      fish: 'মাছ',
-      'animal-food': 'ডিম',
-      dairy: 'দুগ্ধজাত',
-      nuts: 'বাদাম',
-      spice: 'মসলা',
-      oil: 'তেল',
-      sweetener: 'মিষ্টিকারক',
-      traditional: 'ঐতিহ্যবাহী খাবার',
-    };
-    return (locale === 'en' ? enNames : bnNames)[key] || key;
-  };
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('category');
     if (requested && foods.some((food) => food.category === requested)) C(requested);
@@ -446,6 +571,7 @@ export function FoodCatalog({ locale = 'bn' }: { locale?: string }) {
           {locale === 'en' ? 'Search foods' : 'খাবার খুঁজুন'}
           <input
             className="search"
+            type="search"
             value={query}
             onChange={(e) => Q(e.target.value)}
             placeholder={locale === 'en' ? 'Search by name' : 'নাম দিয়ে খুঁজুন'}
@@ -457,7 +583,7 @@ export function FoodCatalog({ locale = 'bn' }: { locale?: string }) {
             <option value="all">{locale === 'en' ? 'All categories' : 'সব ধরন'}</option>
             {categories.map((x) => (
               <option key={x} value={x}>
-                {categoryLabel(x)}
+                {categoryLabel(x, locale === 'en')}
               </option>
             ))}
           </select>
@@ -468,14 +594,14 @@ export function FoodCatalog({ locale = 'bn' }: { locale?: string }) {
       </p>
       <div className="food-grid">
         {visible.map((f) => (
-          <a className="food-card" key={f.id} href={`/${locale}/foods/${f.slug}/`}>
+          <Link className="food-card" key={f.id} href={`/${locale}/foods/${f.slug}/`}>
             <img src={f.image} alt="" />
             <div>
-              <span className="tag">{categoryLabel(f.category)}</span>
+              <span className="tag">{categoryLabel(f.category, locale === 'en')}</span>
               <h3>{locale === 'en' ? f.en : f.bn}</h3>
               <p className="small">{locale === 'en' ? f.descriptionEn : f.descriptionBn}</p>
             </div>
-          </a>
+          </Link>
         ))}
       </div>
       {visible.length === 0 && (
@@ -580,7 +706,13 @@ export function NutrientConceptMap({
       </p>
       <div className="nutrient-points">
         {concepts.map(([id, bn, en]) => (
-          <button type="button" key={id} aria-pressed={active === id} onClick={() => A(id)}>
+          <button
+            type="button"
+            className="chip"
+            key={id}
+            aria-pressed={active === id}
+            onClick={() => A(active === id ? '' : id)}
+          >
             {locale === 'en' ? en : bn}
           </button>
         ))}
@@ -611,9 +743,9 @@ export function NutrientConceptMap({
                   : 'খাবারভিত্তিক মান যাচাই চলছে।'}
             </p>
           )}
-          <a href={`/${locale}/nutrients/${n[0]}/`}>
+          <Link href={`/${locale}/nutrients/${n[0]}/`}>
             {locale === 'en' ? 'Open nutrient guide' : 'পুষ্টি গাইড দেখুন'} →
-          </a>
+          </Link>
         </div>
       )}
     </div>

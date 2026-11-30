@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 :root {
-  --font-bangla: 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-bangla: var(--font-noto-bn), 'Noto Sans Bengali', system-ui, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -1066,4 +1066,248 @@ a {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- UX revision: typography, targets, states ---------- */
+:root {
+  --rust: #8f5326; /* 5.5:1 on --paper; the previous tone was ~3.8:1 */
+  --ok: #2f6b4a;
+  --warn: #8a5a12;
+}
+.eyebrow {
+  color: var(--rust);
+}
+.hero .eyebrow {
+  color: #e6c778;
+}
+
+/* Bengali has no case, and tracking breaks its conjuncts: neutralise both. */
+:lang(bn) .eyebrow,
+:lang(bn) .guide-number {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.86rem;
+}
+:lang(bn) h1,
+:lang(bn) h2,
+:lang(bn) h3,
+:lang(bn) .hero h1,
+:lang(bn) .page-title h1,
+:lang(bn) .section h2 {
+  letter-spacing: 0;
+}
+:lang(bn) .hero h1 {
+  line-height: 1.35;
+}
+:lang(en) .hero h1 {
+  line-height: 1.12;
+}
+
+/* Navigation */
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.nav a[aria-current='page'] {
+  background: #183d3214;
+  color: var(--forest);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--saffron);
+  border-radius: 999px;
+}
+.text-link,
+.card-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.footerlinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Breadcrumbs */
+.crumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.crumb li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+  color: #a9b2a9;
+}
+.crumb a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}
+.crumb [aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Tiles & cards: show they are interactive and keyboard reachable */
+.tile h3 {
+  margin: 0.4rem 0 0.25rem;
+}
+.tile p {
+  margin: 0.25rem 0 0;
+}
+.tile:hover h3,
+.food-card:hover h3,
+.guide-card:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+/* Badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+.tag-ok {
+  background: #dcebdd;
+  color: #1f5236;
+}
+.tag-muted {
+  background: #f1e6c9;
+  color: #6d4a0e;
+}
+.sources {
+  padding-left: 1.2rem;
+}
+.sources li {
+  margin: 0.4rem 0;
+}
+
+/* Toggle chips (nutrient concepts, label explorer) */
+.chip {
+  background: #fff;
+  color: var(--forest);
+  border: 1.5px solid #b9c4b8;
+  font-size: 0.92rem;
+}
+.chip:hover {
+  background: #eef2ea;
+}
+.chip[aria-pressed='true'],
+.nutrient-points button[aria-pressed='true'] {
+  background: var(--forest);
+  color: #fff;
+  border-color: var(--forest);
+}
+button:active,
+.button:active {
+  transform: translateY(1px);
+}
+
+/* Tool feedback */
+.field-hint {
+  color: var(--muted);
+}
+.field-hint.is-active {
+  color: var(--warn);
+}
+.answer {
+  margin: 1rem 0;
+}
+.answer p {
+  margin: 0.35rem 0 0;
+}
+.answer.is-correct {
+  border-left-color: var(--ok);
+  background: #e9f3ea;
+}
+.answer.is-wrong {
+  border-left-color: #b4532a;
+  background: #f8e9e1;
+}
+.quiz-progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0.25rem 0 1rem;
+  accent-color: var(--forest);
+}
+.quiz-done .result {
+  margin: 0.25rem 0;
+}
+.label-row {
+  margin: 0.2rem 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+.label-row.is-active {
+  background: #fbefc9;
+  outline: 2px solid var(--saffron);
+}
+.plate-tool .actions {
+  align-items: center;
+}
+.toolbox h3 {
+  margin-top: 0.25rem;
+}
+
+/* Food detail: keep the illustration in view while reading long profiles */
+@media (min-width: 701px) {
+  .labeldemo > img {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+  }
+}
+
+/* Mobile: wrap navigation instead of hiding items behind a scroll */
+@media (max-width: 800px) {
+  .nav {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 0.2rem;
+  }
+  .nav .language-link {
+    margin-left: auto;
+  }
+}
+@media (max-width: 560px) {
+  .hero-art {
+    display: none;
+  }
+  .hero {
+    min-height: 0;
+  }
+  .compare-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Honour users who ask for stronger contrast */
+@media (prefers-contrast: more) {
+  .small,
+  .section-intro,
+  .brandline {
+    color: #3d4a41;
+  }
+}
+
+/* Plate: four equal wedges whose colours line up with the label grid
+   (top-left grain, top-right protein, bottom-left vegetables, bottom-right fruit).
+   Equal sizes avoid implying an unsourced proportion recommendation. */
+.plate {
+  background: conic-gradient(#d98a6c 0 25%, #e6a95c 25% 50%, #7a9a6c 50% 75%, #e3c36f 75% 100%);
+}
+.crumb [aria-current='page'] {
+  display: inline-block;
+  padding: 0.5rem 0;
 }

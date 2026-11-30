@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { foods, FoodSchema, contentSources, articles } from '../src/lib/content';
+import { foods, FoodSchema, contentSources, articles, myths } from '../src/lib/content';
 import { articleGuides } from '../src/data/article-guides';
 it('validates rich food records and distinguishes verified from unknown values', () => {
   for (const food of foods) {
@@ -49,5 +49,14 @@ it('ships distinct bilingual article guides with valid source and food relations
       guide.relatedFoodSlugs.every((slug) => foods.some((food) => food.slug === slug)),
       guide.slug + ' food relation',
     ).toBe(true);
+  }
+});
+
+it('keeps each myth-quiz answer key consistent with its explanation', () => {
+  expect(myths.length).toBeGreaterThanOrEqual(12);
+  for (const myth of myths) {
+    expect(typeof myth.truth).toBe('boolean');
+    if (myth.a.startsWith('হ্যাঁ')) expect(myth.truth).toBe(true);
+    if (myth.a.startsWith('না')) expect(myth.truth).toBe(false);
   }
 });

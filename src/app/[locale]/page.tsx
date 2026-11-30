@@ -2,21 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { articles, foods } from '@/lib/content';
 import { FoodSearch } from '@/components/Tools';
-
-const categoryCopy: Record<string, { bn: string; en: string }> = {
-  fruit: { bn: 'ফল', en: 'Fruit' },
-  vegetable: { bn: 'সবজি', en: 'Vegetables' },
-  grain: { bn: 'শস্য', en: 'Grains' },
-  legume: { bn: 'ডাল', en: 'Pulses' },
-  fish: { bn: 'মাছ', en: 'Fish' },
-  'animal-food': { bn: 'ডিম', en: 'Eggs' },
-  dairy: { bn: 'দুগ্ধজাত', en: 'Dairy' },
-  nuts: { bn: 'বাদাম', en: 'Nuts' },
-  spice: { bn: 'মসলা', en: 'Spices' },
-  oil: { bn: 'তেল', en: 'Oil' },
-  sweetener: { bn: 'মিষ্টিকারক', en: 'Sweeteners' },
-  traditional: { bn: 'পরিচিত খাবার', en: 'Local favourites' },
-};
+import { categoryLabel } from '@/lib/labels';
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -89,7 +75,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <div className="category-links">
           {categories.map((category) => {
-            const label = categoryCopy[category] || { bn: category, en: category };
             const count = foods.filter((food) => food.category === category).length;
             return (
               <Link
@@ -97,7 +82,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 key={category}
                 href={`/${locale}/foods/?category=${category}`}
               >
-                <span>{en ? label.en : label.bn}</span>
+                <span>{categoryLabel(category, en)}</span>
                 <span className="category-count">
                   {count} <span aria-hidden="true">↗</span>
                 </span>
@@ -134,11 +119,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 sizes="(max-width: 560px) 100vw, (max-width: 800px) 50vw, 33vw"
               />
               <div>
-                <span className="tag">
-                  {en
-                    ? categoryCopy[food.category]?.en || food.category
-                    : categoryCopy[food.category]?.bn || food.category}
-                </span>
+                <span className="tag">{categoryLabel(food.category, en)}</span>
                 <h3>{en ? food.en : food.bn}</h3>
                 <p className="small">{en ? food.descriptionEn : food.descriptionBn}</p>
                 <span className="card-link">
