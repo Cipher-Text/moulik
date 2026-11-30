@@ -1,3 +1,18 @@
-import { dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { FlatCompat } from '@eslint/eslintrc';
-const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
-export default [...compat.extends('next/core-web-vitals','next/typescript'), { ignores: ['.next/**','out/**','node_modules/**','next-env.d.ts'] }];
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { FlatCompat } from '@eslint/eslintrc';
+
+const compat = new FlatCompat({
+  baseDirectory: dirname(fileURLToPath(import.meta.url)),
+});
+
+const config = [
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  {
+    // Static export serving local SVG illustrations: next/image optimisation adds nothing here.
+    rules: { '@next/next/no-img-element': 'off' },
+  },
+  { ignores: ['.next/**', 'out/**', 'node_modules/**', 'next-env.d.ts'] },
+];
+
+export default config;

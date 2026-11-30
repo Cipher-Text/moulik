@@ -29,7 +29,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <div className="wrap home-page">
       <section className="hero" aria-labelledby="home-title">
         <div className="hero-copy">
-          <p className="eyebrow">{en ? 'FOOD KNOWLEDGE FOR EVERYDAY LIFE' : 'প্রতিদিনের খাবার, প্রতিদিনের জ্ঞান'}</p>
+          <p className="eyebrow">
+            {en ? 'FOOD KNOWLEDGE FOR EVERYDAY LIFE' : 'প্রতিদিনের খাবার, প্রতিদিনের জ্ঞান'}
+          </p>
           <h1 id="home-title">
             {en ? 'Know your food. Make informed choices.' : 'চেনা খাবার, জানুন আরও ভালো করে।'}
           </h1>
@@ -39,20 +41,35 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               : 'বাংলাদেশের প্রতিদিনের খাবার, পুষ্টি ও নিরাপত্তা নিয়ে সহজ, ব্যবহারিক তথ্য।'}
           </p>
           <Link className="button hero-cta" href={`/${locale}/foods/`}>
-            {en ? 'Explore the food guide' : 'খাবারের পরিচিতি দেখুন'} <span aria-hidden="true">↗</span>
+            {en ? 'Explore the food guide' : 'খাবারের পরিচিতি দেখুন'}{' '}
+            <span aria-hidden="true">↗</span>
           </Link>
           <p className="hero-note">
-            {en ? 'Independent educational resource · No products for sale' : 'স্বাধীন শিক্ষামূলক উদ্যোগ · কোনো পণ্য বিক্রি করা হয় না'}
+            {en
+              ? 'Independent educational resource · No products for sale'
+              : 'স্বাধীন শিক্ষামূলক উদ্যোগ · কোনো পণ্য বিক্রি করা হয় না'}
           </p>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="hero-art-orbit" />
-          <Image src="/images/fruit.svg" alt="" width={640} height={360} priority sizes="(max-width: 560px) 76vw, 330px" />
-          <span>{en ? 'Everyday foods, thoughtfully explained' : 'প্রতিদিনের খাবার, সহজ ভাষায়'}</span>
+          <Image
+            src="/images/fruit.svg"
+            alt=""
+            width={640}
+            height={360}
+            priority
+            sizes="(max-width: 560px) 76vw, 330px"
+          />
+          <span>
+            {en ? 'Everyday foods, thoughtfully explained' : 'প্রতিদিনের খাবার, সহজ ভাষায়'}
+          </span>
         </div>
       </section>
 
-      <section className="search-panel" aria-label={en ? 'Find food and guides' : 'খাবার ও গাইড খুঁজুন'}>
+      <section
+        className="search-panel"
+        aria-label={en ? 'Find food and guides' : 'খাবার ও গাইড খুঁজুন'}
+      >
         <div>
           <span className="eyebrow">{en ? 'WHAT ARE YOU LOOKING FOR?' : 'কী জানতে চান?'}</span>
           <h2>{en ? 'Find a food or a guide' : 'খাবার বা বিষয় খুঁজুন'}</h2>
@@ -75,9 +92,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             const label = categoryCopy[category] || { bn: category, en: category };
             const count = foods.filter((food) => food.category === category).length;
             return (
-              <Link className="category-link" key={category} href={`/${locale}/foods/?category=${category}`}>
+              <Link
+                className="category-link"
+                key={category}
+                href={`/${locale}/foods/?category=${category}`}
+              >
                 <span>{en ? label.en : label.bn}</span>
-                <span className="category-count">{count} <span aria-hidden="true">↗</span></span>
+                <span className="category-count">
+                  {count} <span aria-hidden="true">↗</span>
+                </span>
               </Link>
             );
           })}
@@ -102,12 +125,25 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="food-grid">
           {featuredFoods.map((food) => (
             <Link className="food-card" key={food.id} href={`/${locale}/foods/${food.slug}/`}>
-              <Image src={food.image} alt="" width={640} height={360} loading="lazy" sizes="(max-width: 560px) 100vw, (max-width: 800px) 50vw, 33vw" />
+              <Image
+                src={food.image}
+                alt=""
+                width={640}
+                height={360}
+                loading="lazy"
+                sizes="(max-width: 560px) 100vw, (max-width: 800px) 50vw, 33vw"
+              />
               <div>
-                <span className="tag">{en ? categoryCopy[food.category]?.en || food.category : categoryCopy[food.category]?.bn || food.category}</span>
+                <span className="tag">
+                  {en
+                    ? categoryCopy[food.category]?.en || food.category
+                    : categoryCopy[food.category]?.bn || food.category}
+                </span>
                 <h3>{en ? food.en : food.bn}</h3>
                 <p className="small">{en ? food.descriptionEn : food.descriptionBn}</p>
-                <span className="card-link">{en ? 'View food guide' : 'খাবারটি জানুন'} <span aria-hidden="true">→</span></span>
+                <span className="card-link">
+                  {en ? 'View food guide' : 'খাবারটি জানুন'} <span aria-hidden="true">→</span>
+                </span>
               </div>
             </Link>
           ))}
@@ -115,7 +151,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       <section className="evidence-panel">
-        <div className="evidence-mark" aria-hidden="true">✓</div>
+        <div className="evidence-mark" aria-hidden="true">
+          ✓
+        </div>
         <div>
           <span className="eyebrow">{en ? 'HOW WE HANDLE EVIDENCE' : 'তথ্য যাচাইয়ের নীতি'}</span>
           <h2>{en ? 'Numbers only when the match is clear' : 'নির্দিষ্ট মিল পেলেই পুষ্টির সংখ্যা'}</h2>
@@ -142,10 +180,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <div className="guide-grid">
           {guides.map((article, index) => (
-            <Link className="guide-card" key={article.slug} href={`/${locale}/articles/${article.slug}/`}>
+            <Link
+              className="guide-card"
+              key={article.slug}
+              href={`/${locale}/articles/${article.slug}/`}
+            >
               <span className="guide-number">0{index + 1}</span>
               <h3>{en ? article.en : article.bn}</h3>
-              <span className="card-link">{en ? 'Read guide' : 'লেখাটি পড়ুন'} <span aria-hidden="true">→</span></span>
+              <span className="card-link">
+                {en ? 'Read guide' : 'লেখাটি পড়ুন'} <span aria-hidden="true">→</span>
+              </span>
             </Link>
           ))}
         </div>
